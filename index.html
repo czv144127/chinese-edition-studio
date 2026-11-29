@@ -1,0 +1,1068 @@
+<title>Chinese Edition Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: an editing desk. English source on the left, Chinese outputs in tabs on the right; stacks to one column on phones. */
+:root {
+  --paper: #f3f5f2;
+  --surface: #ffffff;
+  --ink: #17202b;
+  --muted: #59626d;
+  --line: #dbdfda;
+  --seal: #b5302a;
+  --on-seal: #ffffff;
+  --seal-soft: #f8e6e3;
+  --jade: #23704f;
+  --jade-soft: #e2f1ea;
+  --amber: #8f6208;
+  --amber-soft: #f6edd8;
+  --code-bg: #eff2ee;
+  --f-display: "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif;
+  --f-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #11151a; --surface: #192028; --ink: #e8ebef; --muted: #9ba4ae; --line: #2b343e;
+    --seal: #ff7466; --on-seal: #1c0d0b; --seal-soft: #3a2421; --jade: #63c99b; --jade-soft: #173328;
+    --amber: #e6b54f; --amber-soft: #352a12; --code-bg: #141a21; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #11151a; --surface: #192028; --ink: #e8ebef; --muted: #9ba4ae; --line: #2b343e;
+  --seal: #ff7466; --on-seal: #1c0d0b; --seal-soft: #3a2421; --jade: #63c99b; --jade-soft: #173328;
+  --amber: #e6b54f; --amber-soft: #352a12; --code-bg: #141a21; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.6; }
+.wrap {
+  max-width: 1240px; margin: 0 auto;
+  padding-block: 24px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 20px;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
+
+/* Header */
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 20px; }
+.brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.seal {
+  flex: none; width: 46px; height: 46px; display: grid; place-items: center;
+  background: var(--seal); color: var(--on-seal); border-radius: 4px; transform: rotate(-4deg);
+  font-family: var(--f-display); font-weight: 700; font-size: 26px; line-height: 1;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--on-seal) 35%, transparent);
+}
+h1 { font-family: var(--f-display); font-size: clamp(22px, 3vw, 28px); font-weight: 700; margin: 0; line-height: 1.2; text-wrap: balance; }
+.sub { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.status { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: var(--surface); white-space: nowrap; }
+.pill.ok { color: var(--jade); border-color: color-mix(in srgb, var(--jade) 45%, transparent); }
+.pill.bad { color: var(--seal); border-color: color-mix(in srgb, var(--seal) 45%, transparent); }
+
+/* Desk */
+.desk { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.panel-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+h2 { font-family: var(--f-display); font-size: 18px; margin: 0; font-weight: 700; }
+h2 .zh { color: var(--muted); font-weight: 600; font-size: 15px; margin-left: 6px; }
+label, legend { font-size: 13px; font-weight: 500; color: var(--muted); }
+.stack { display: flex; flex-direction: column; gap: 5px; }
+input[type="text"], input[type="url"], input[type="search"], textarea, select {
+  width: 100%; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 9px 11px;
+}
+textarea { resize: vertical; min-height: 260px; line-height: 1.6; font-size: 14px; }
+.meta-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; flex-wrap: wrap; }
+.tag { font-size: 11px; padding: 2px 8px; border-radius: 4px; background: var(--amber-soft); color: var(--amber); white-space: nowrap; }
+fieldset.focus { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips input { position: absolute; opacity: 0; pointer-events: none; }
+.chips label { font-size: 13px; color: var(--ink); font-weight: 400; border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; cursor: pointer; background: var(--paper); }
+.chips input:checked + label { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.chips input:focus-visible + label { outline: 2px solid var(--seal); outline-offset: 2px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 8px 14px; cursor: pointer; font-size: 14px; }
+.btn:hover:not(:disabled) { border-color: var(--muted); }
+.btn.primary { background: var(--seal); border-color: var(--seal); color: var(--on-seal); font-weight: 700; }
+.btn.primary:hover:not(:disabled) { filter: brightness(1.06); }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.linkbtn { border: 0; background: none; padding: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 12px; }
+.note { margin: 0; font-size: 13px; color: var(--muted); min-height: 1.6em; }
+.note.warn { color: var(--amber); }
+.note.err { color: var(--seal); }
+.note.ok { color: var(--jade); }
+details.archive { border-top: 1px solid var(--line); padding-top: 10px; }
+details.archive summary { cursor: pointer; font-size: 13px; color: var(--muted); font-weight: 500; }
+.archive ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.archive li button { width: 100%; text-align: left; border: 1px solid var(--line); background: var(--paper); border-radius: 6px; padding: 7px 10px; cursor: pointer; display: flex; flex-direction: column; gap: 1px; }
+.archive li small { color: var(--muted); font-size: 12px; }
+
+/* Output tabs */
+.tabs { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--line); margin: -4px -4px 0; padding: 0 4px; scrollbar-width: thin; }
+.tab { border: 0; background: none; padding: 9px 12px 10px; cursor: pointer; white-space: nowrap; color: var(--muted); font-size: 14px; border-bottom: 2px solid transparent; margin-bottom: -1px; display: inline-flex; gap: 6px; align-items: center; }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--seal); font-weight: 500; }
+.tab .count { font-size: 11px; padding: 0 6px; border-radius: 999px; background: var(--paper); color: var(--muted); font-variant-numeric: tabular-nums; }
+.tab .count.warn { background: var(--amber-soft); color: var(--amber); }
+[role="tabpanel"] { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+.empty { border: 1px dashed var(--line); border-radius: 8px; padding: 26px 20px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+.empty strong { font-family: var(--f-display); color: var(--ink); font-size: 18px; }
+.empty p { margin: 0; max-width: 56ch; }
+
+/* Edition */
+.edition { display: flex; flex-direction: column; gap: 10px; }
+.ed-head { font-family: var(--f-display); font-size: clamp(22px, 2.6vw, 28px); line-height: 1.35; margin: 0; text-wrap: balance; }
+.ed-dek { margin: 0; color: var(--muted); font-size: 16px; }
+.ed-sec { font-family: var(--f-display); font-size: 18px; margin: 10px 0 0; }
+.ed-p { margin: 0; line-height: 1.9; max-width: 40em; }
+.angle, .gloss-box { border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.angle { background: var(--seal-soft); }
+.gloss-box { border: 1px dashed var(--line); }
+.box-label { font-family: var(--f-display); font-weight: 700; font-size: 15px; }
+.angle ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
+.gloss-box dl { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; }
+.gloss-box dt { font-weight: 700; }
+.gloss-box dd { margin: 0; color: var(--muted); }
+.disclaimer { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+.newterms { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 12px; }
+.newterms h4 { margin: 0; font-size: 13px; color: var(--muted); font-weight: 500; }
+.nt-row { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; font-size: 14px; }
+.nt-row span { min-width: 0; }
+
+/* Fields (WeChat, XHS, SEO) */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.field-label { font-size: 13px; font-weight: 500; color: var(--muted); margin-right: auto; }
+.counter { font-family: var(--f-mono); font-size: 12px; color: var(--jade); font-variant-numeric: tabular-nums; }
+.counter.over { color: var(--seal); font-weight: 500; }
+.mini { border: 1px solid var(--line); background: var(--surface); border-radius: 5px; padding: 2px 9px; font-size: 12px; cursor: pointer; }
+.field-body { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--paper); border-radius: 6px; padding: 11px 13px; line-height: 1.85; }
+.field-body.title { font-weight: 700; font-size: 16px; line-height: 1.5; }
+.code { font-family: var(--f-mono); font-size: 12.5px; line-height: 1.6; white-space: pre; overflow-x: auto; background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; }
+.row2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; }
+.hint { font-size: 12px; color: var(--muted); margin: 0; }
+
+/* Tables */
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; font-weight: 500; color: var(--muted); background: var(--paper); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.num { font-family: var(--f-mono); white-space: nowrap; }
+.st { font-size: 12px; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.st.ok { background: var(--jade-soft); color: var(--jade); }
+.st.check { background: var(--amber-soft); color: var(--amber); }
+.st.missing { background: var(--seal-soft); color: var(--seal); }
+.summary { display: flex; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+.gloss-tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.gloss-tools input { flex: 1 1 200px; }
+.gloss-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.gloss-form .full { grid-column: 1 / -1; }
+.unsure { font-size: 11px; color: var(--amber); margin-left: 4px; }
+
+.row2.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.flagbox { background: var(--amber-soft); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.flagbox ul { margin: 0; padding-left: 1.2em; }
+.draftchip { align-self: flex-start; font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--amber-soft); color: var(--amber); }
+.check-sec { display: flex; flex-direction: column; gap: 8px; }
+.check-sec + .check-sec { border-top: 1px solid var(--line); padding-top: 14px; }
+.check-sec h3 { margin: 0; font-family: var(--f-display); font-size: 16px; }
+.ctx { color: var(--muted); }
+.ctx mark { background: var(--seal-soft); color: var(--seal); padding: 0 2px; border-radius: 3px; }
+.gnote { font-size: 12px; color: var(--muted); }
+.cardlist { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 4px; }
+.review { display: inline-flex; gap: 7px; align-items: center; font-size: 14px; color: var(--ink); font-weight: 500; margin-right: auto; cursor: pointer; }
+.review input { width: 16px; height: 16px; accent-color: var(--jade); }
+.out-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; border-top: 1px solid var(--line); padding-top: 12px; }
+#copyFallback { width: 100%; min-height: 120px; font-family: var(--f-mono); font-size: 12px; }
+.foot { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
+.foot p { margin: 0; }
+
+@media (max-width: 900px) {
+  .desk { grid-template-columns: minmax(0, 1fr); }
+  textarea { min-height: 200px; }
+}
+@media (max-width: 520px) {
+  .row2, .row2.even, .gloss-form { grid-template-columns: minmax(0, 1fr); }
+  .gloss-box dl { grid-template-columns: minmax(0, 1fr); }
+  .gloss-box dd { margin-bottom: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="seal" aria-hidden="true">中</span>
+      <div>
+        <h1>Chinese Edition Studio</h1>
+        <p class="sub">把英文财经简报改写成加拿大华人读者看得懂的中文版</p>
+      </div>
+    </div>
+    <div class="status">
+      <span id="claudePill" class="pill">Claude: connecting…</span>
+      <span id="glossPill" class="pill">术语表 –</span>
+    </div>
+  </header>
+
+  <main class="desk">
+    <section class="panel" aria-labelledby="srcH">
+      <div class="panel-h">
+        <h2 id="srcH">Source <span class="zh">英文原文</span></h2>
+        <span id="sampleTag" class="tag">Example text, made-up figures</span>
+      </div>
+      <div class="row2 even">
+        <div class="stack">
+          <label for="srcName">Source name</label>
+          <input type="text" id="srcName" autocomplete="off" placeholder="e.g. Money Monday, Nov 24">
+        </div>
+        <div class="stack">
+          <label for="srcUrl">Source link (optional)</label>
+          <input type="url" id="srcUrl" autocomplete="off" placeholder="https://…">
+        </div>
+      </div>
+      <div class="stack">
+        <label for="srcText">Newsletter or article (English)</label>
+        <textarea id="srcText" spellcheck="false"></textarea>
+        <div class="meta-row">
+          <span id="srcCount"></span>
+          <span><button type="button" class="linkbtn" id="loadExample">Load example</button> · <button type="button" class="linkbtn" id="clearSrc">Clear</button></span>
+        </div>
+      </div>
+      <fieldset class="focus">
+        <legend>Reader focus 读者</legend>
+        <div class="chips" id="focusChips">
+          <input type="radio" name="focus" id="f-all" value="all" checked><label for="f-all">所有读者</label>
+          <input type="radio" name="focus" id="f-newcomers" value="newcomers"><label for="f-newcomers">新移民</label>
+          <input type="radio" name="focus" id="f-families" value="families"><label for="f-families">家庭</label>
+          <input type="radio" name="focus" id="f-buyers" value="buyers"><label for="f-buyers">首次购房者</label>
+          <input type="radio" name="focus" id="f-retirees" value="retirees"><label for="f-retirees">退休人士</label>
+          <input type="radio" name="focus" id="f-young" value="young"><label for="f-young">留学生与年轻上班族</label>
+          <input type="radio" name="focus" id="f-business" value="business"><label for="f-business">小企业主</label>
+        </div>
+      </fieldset>
+      <div class="row2 even">
+        <fieldset class="focus">
+          <legend>Source rights 版权</legend>
+          <div class="chips">
+            <input type="radio" name="rights" id="r-own" value="own" checked><label for="r-own">Mine or permitted</label>
+            <input type="radio" name="rights" id="r-other" value="other"><label for="r-other">Someone else's</label>
+          </div>
+        </fieldset>
+        <div class="stack">
+          <label for="province">Province 省份</label>
+          <select id="province">
+            <option value="">Not specified</option>
+            <option value="ON">Ontario</option>
+            <option value="BC">British Columbia</option>
+            <option value="QC">Québec</option>
+            <option value="AB">Alberta</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+      <p class="hint" id="rightsHint"></p>
+      <div class="actions">
+        <button type="button" class="btn primary" id="adaptBtn" disabled>生成中文版 Adapt</button>
+        <button type="button" class="btn" id="stopBtn" hidden>Stop</button>
+      </div>
+      <p class="note" id="runNote" aria-live="polite">Each Adapt sends 2 requests to Claude on your own Claude account.</p>
+      <details class="archive" id="archiveBox" hidden>
+        <summary>Saved issues <span id="archiveCount"></span></summary>
+        <ul id="archiveList"></ul>
+      </details>
+    </section>
+
+    <section class="panel" aria-label="Chinese outputs">
+      <div class="tabs" role="tablist" id="tablist">
+        <button type="button" class="tab" role="tab" id="tb-edition" aria-controls="tab-edition">中文版 Edition</button>
+        <button type="button" class="tab" role="tab" id="tb-wechat" aria-controls="tab-wechat">公众号 WeChat</button>
+        <button type="button" class="tab" role="tab" id="tb-xhs" aria-controls="tab-xhs">小红书</button>
+        <button type="button" class="tab" role="tab" id="tb-seo" aria-controls="tab-seo">SEO &amp; hreflang</button>
+        <button type="button" class="tab" role="tab" id="tb-numbers" aria-controls="tab-numbers">核对 Checks <span class="count" id="numCount" hidden></span></button>
+        <button type="button" class="tab" role="tab" id="tb-glossary" aria-controls="tab-glossary">术语表 Glossary <span class="count" id="glossCount" hidden></span></button>
+      </div>
+
+      <div role="tabpanel" id="tab-edition" aria-labelledby="tb-edition">
+        <div class="edition" id="editionBody"></div>
+        <div class="newterms" id="newTerms" hidden></div>
+      </div>
+      <div role="tabpanel" id="tab-wechat" aria-labelledby="tb-wechat" hidden></div>
+      <div role="tabpanel" id="tab-xhs" aria-labelledby="tb-xhs" hidden></div>
+      <div role="tabpanel" id="tab-seo" aria-labelledby="tb-seo" hidden>
+        <div id="seoFields"></div>
+        <div class="row2">
+          <div class="stack">
+            <label for="siteUrl">Your site address</label>
+            <input type="url" id="siteUrl" placeholder="https://your-site.ca" autocomplete="off">
+          </div>
+          <div class="stack">
+            <label for="zhCode">Chinese language code</label>
+            <select id="zhCode">
+              <option value="zh-Hans-CA">zh-Hans-CA</option>
+              <option value="zh-CA">zh-CA</option>
+              <option value="zh-Hans">zh-Hans</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-top"><span class="field-label">Head tags for the Chinese page</span><button type="button" class="mini" id="copyHead">Copy</button></div>
+          <div class="code" id="headCode"></div>
+          <p class="hint">Put the three <code>link rel="alternate"</code> lines on both pages, so Google shows each reader the right language. Each page's canonical points to itself: pointing the Chinese page at the English URL would hide it from Google. If Search Console rejects zh-Hans-CA, switch to zh-CA.</p>
+        </div>
+      </div>
+      <div role="tabpanel" id="tab-numbers" aria-labelledby="tb-numbers" hidden></div>
+      <div role="tabpanel" id="tab-glossary" aria-labelledby="tb-glossary" hidden>
+        <div class="gloss-tools">
+          <input type="search" id="glossSearch" placeholder="Search 搜索 English or 中文" autocomplete="off">
+          <span class="hint" id="glossNote"></span>
+        </div>
+        <form class="gloss-form owner-only" id="glossForm" hidden>
+          <div class="stack"><label for="gEn">English term</label><input type="text" id="gEn" required autocomplete="off"></div>
+          <div class="stack"><label for="gZh">中文</label><input type="text" id="gZh" required autocomplete="off"></div>
+          <div class="stack full"><label for="gEx">Plain explanation 白话解释</label><input type="text" id="gEx" autocomplete="off"></div>
+          <div class="actions full"><button type="submit" class="btn" id="gSave">Save term</button><button type="button" class="linkbtn" id="gReset">Clear form</button></div>
+        </form>
+        <div id="glossTable"></div>
+      </div>
+
+      <div class="out-actions" id="outActions" hidden>
+        <label class="review" for="reviewed"><input type="checkbox" id="reviewed"> 已人工审核 I reviewed this</label>
+        <button type="button" class="btn" id="copyAll">Copy all as Markdown</button>
+        <button type="button" class="btn" id="downloadMd" hidden>Download .md</button>
+        <button type="button" class="btn owner-only" id="saveIssue" hidden>Save issue</button>
+      </div>
+      <textarea id="copyFallback" readonly hidden aria-label="Text to copy"></textarea>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>本工具生成的内容仅供一般信息参考，不构成投资、税务或法律建议。Output is for general information, not financial advice. Check every number against the source before you publish.</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- helpers ---------- */
+  const $ = (id) => document.getElementById(id);
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  const str = (x) => (typeof x === 'string' ? x.trim() : typeof x === 'number' ? String(x) : '');
+  const arr = (x) => (Array.isArray(x) ? x : []);
+  const nfc = (s) => String(s == null ? '' : s).normalize('NFC');
+  const SEG = (typeof Intl !== 'undefined' && Intl.Segmenter) ? new Intl.Segmenter('zh', { granularity: 'grapheme' }) : null;
+  // Count what a reader sees as characters (graphemes), so emoji and CJK count as one each.
+  function charCount(s) { s = nfc(s); if (SEG) { let n = 0; for (const _ of SEG.segment(s)) n++; return n; } return Array.from(s).length; }
+  // Cut by code points so a surrogate pair is never split.
+  function clip(s, max) { const cps = Array.from(s); return cps.length > max ? cps.slice(0, max).join('') : s; }
+  function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } }
+  function storeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  const escAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  /* ---------- constants ---------- */
+  const FOCUS = {
+    all: '所有在加拿大的华人读者',
+    newcomers: '新移民（来加拿大不久，对本地账户、税务和金融产品还不熟）',
+    families: '有孩子的家庭（关心教育储蓄、房贷和家庭开支）',
+    buyers: '首次购房者（关心首付、FHSA、按揭和压力测试）',
+    retirees: '退休或接近退休的读者（关心养老金、提款和稳健收入）',
+    young: '留学生和年轻上班族（刚开始存钱、投资和报税）',
+    business: '小企业主和自雇人士（关心现金流、税务和贷款）'
+  };
+  const PROVINCES = {
+    ON: '安大略省（ON）', BC: '不列颠哥伦比亚省（BC）', AB: '阿尔伯塔省（AB）', Other: '加拿大其他省份',
+    QC: '魁北克省（QC）：用魁北克退休金计划（QPP）而不是 CPP，相关时提到魁北克税务局（Revenu Québec）'
+  };
+  const LIMITS = { wxTitle: 64, wxDigest: 120, cover: 15, xhsTitle: 20, xhsBody: 1000, seoTitle: 30, seoDesc: 80 };
+  const DISCLAIMER_ZH = '本文仅供一般信息与教育参考，不构成任何财务、投资、税务或法律建议，也未考虑您的个人情况。文中数据均来自原文，以原文发布日期为准，之后可能已有变化。做出任何财务决定前，请咨询持牌专业人士。';
+  const DISCLAIMER_EN = 'For general information and education only. This is not financial, investment, tax or legal advice and does not consider your personal situation. Figures come from the original source as of its publication date and may have changed. Talk to a licensed professional before making financial decisions.';
+  const XHS_DISCLAIMER = '仅为资讯分享，不构成投资建议。';
+  const AI_LINE = '本文由 AI 辅助改编，并经人工审核。Adapted with AI assistance and reviewed by a human editor.';
+  const DRAFT = '【草稿 Draft】';
+  const ADVICE_ZH = ['买入', '卖出', '抄底', '稳赚', '必涨', '荐股', '推荐股票', '保证收益', '翻倍', '内幕', '你应该'];
+  const ADVICE_EN = ['buy', 'sell', 'guaranteed'];
+  const RIGHTS_HINT = {
+    own: 'Full adaptation. Use this only for content you own or have permission to adapt, such as your employer\'s own newsletter.',
+    other: 'Summary and commentary only: no translated paragraphs, short quotes at most, with credit and a link to the original.'
+  };
+  const SAMPLE_NAME = 'Money Monday (example)';
+  const SAMPLE_TEXT = [
+    'MONEY MONDAY: your 5-minute Canadian finance brief',
+    '',
+    '1. Rates on hold. The Bank of Canada kept its overnight rate at 2.75% this week, saying inflation is "close to target." Variable-rate mortgage holders won\'t see a change in payments for now, but economists at two of the big banks expect one more cut by spring.',
+    '',
+    '2. TFSA room check. If you have been eligible since 2009 and never contributed, your total TFSA room is now well over C$100,000. Over-contributing triggers a 1% per-month penalty on the excess, so check your CRA My Account before you move money in January.',
+    '',
+    '3. FHSA reminder. First-time buyers can put up to C$8,000 a year into a First Home Savings Account. Contributions are deductible like an RRSP, and withdrawals for a qualifying home are tax-free. Unused room carries forward, up to C$8,000.',
+    '',
+    '4. TSX recap. The S&P/TSX Composite rose 1.8% on the week, led by banks and energy. Gold miners slipped as bullion fell 2%.',
+    '',
+    'This newsletter is for information only and is not financial advice.'
+  ].join('\n');
+  const TABS = ['edition', 'wechat', 'xhs', 'seo', 'numbers', 'glossary'];
+
+  /* ---------- state ---------- */
+  let sample = null, db = null, downloads = null, isOwner = false;
+  let sampleBlocked = false, running = false, ctl = null;
+  let glossary = [], issues = [];
+  let current = null; // { id?, sourceName, source, focus, edition, dist, createdAt }
+
+  /* ---------- source panel ---------- */
+  const srcText = $('srcText'), srcName = $('srcName');
+  function updateSrcMeta() {
+    const v = srcText.value;
+    const words = v.trim() ? v.trim().split(/\s+/).length : 0;
+    const c = $('srcCount');
+    c.textContent = words.toLocaleString() + ' words' + (words > 4000 ? ' · long: trim it to the part you need' : '');
+    c.style.color = words > 4000 ? 'var(--amber)' : '';
+    $('sampleTag').hidden = v !== SAMPLE_TEXT;
+  }
+  let draftTimer = null;
+  srcText.addEventListener('input', () => {
+    updateSrcMeta();
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(() => storeSet('ces-draft', srcText.value), 600);
+  });
+  srcName.addEventListener('input', () => storeSet('ces-name', srcName.value));
+  $('loadExample').addEventListener('click', () => { srcText.value = SAMPLE_TEXT; srcName.value = SAMPLE_NAME; storeSet('ces-draft', SAMPLE_TEXT); storeSet('ces-name', SAMPLE_NAME); updateSrcMeta(); });
+  $('clearSrc').addEventListener('click', () => { srcText.value = ''; srcName.value = ''; $('srcUrl').value = ''; storeSet('ces-draft', ''); storeSet('ces-name', ''); updateSrcMeta(); srcText.focus(); });
+  const savedDraft = storeGet('ces-draft');
+  srcText.value = savedDraft ? savedDraft : SAMPLE_TEXT;
+  srcName.value = savedDraft ? (storeGet('ces-name') || '') : SAMPLE_NAME;
+  updateSrcMeta();
+  function selectedFocus() { const r = document.querySelector('input[name="focus"]:checked'); return r ? r.value : 'all'; }
+  function setFocus(v) { const r = document.querySelector('input[name="focus"][value="' + (FOCUS[v] ? v : 'all') + '"]'); if (r) r.checked = true; }
+  function selectedRights() { const r = document.querySelector('input[name="rights"]:checked'); return r && r.value === 'other' ? 'other' : 'own'; }
+  function setRights(v) { $(v === 'other' ? 'r-other' : 'r-own').checked = true; $('rightsHint').textContent = RIGHTS_HINT[selectedRights()]; }
+  document.querySelectorAll('input[name="rights"]').forEach((r) => r.addEventListener('change', () => { $('rightsHint').textContent = RIGHTS_HINT[selectedRights()]; }));
+  $('rightsHint').textContent = RIGHTS_HINT.own;
+  $('province').value = storeGet('ces-prov') || '';
+  $('province').addEventListener('change', () => storeSet('ces-prov', $('province').value));
+  function sourceUrl() { const u = nfc($('srcUrl').value).trim(); return /^https?:\/\/\S+$/i.test(u) ? u : ''; }
+  const reviewed = () => !!(current && current.reviewed);
+
+  function setNote(text, kind) { const n = $('runNote'); n.textContent = text; n.className = 'note' + (kind ? ' ' + kind : ''); }
+
+  /* ---------- tabs ---------- */
+  function showTab(name) {
+    if (!TABS.includes(name)) name = 'edition';
+    TABS.forEach((t) => {
+      const on = t === name;
+      const b = $('tb-' + t);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+      $('tab-' + t).hidden = !on;
+    });
+    storeSet('ces-tab', name);
+  }
+  TABS.forEach((t) => $('tb-' + t).addEventListener('click', () => showTab(t)));
+  $('tablist').addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const i = TABS.findIndex((t) => $('tb-' + t).getAttribute('aria-selected') === 'true');
+    const next = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
+    showTab(next); $('tb-' + next).focus(); e.preventDefault();
+  });
+  showTab(storeGet('ces-tab') || 'edition');
+
+  /* ---------- prompts ---------- */
+  function glossaryLines() {
+    if (!glossary.length) return '(empty)';
+    return glossary.map((g) => g.en + ' | ' + g.zh + ' | ' + (g.explain || '')).join('\n');
+  }
+  function editionPrompt(src, meta) {
+    const other = meta.rights === 'other';
+    return [
+      'You are the editor of the Simplified Chinese edition of an English finance newsletter. Readers: Mandarin-speaking people living in Canada who read Simplified Chinese. Reader focus for this issue: ' + FOCUS[meta.focus] + '.' + (meta.province ? ' Province: ' + PROVINCES[meta.province] + '.' : ''),
+      '',
+      other
+        ? 'MODE: SOMEONE ELSE\'S ARTICLE. Write a summary with commentary. No translated paragraphs and no quote longer than one short sentence. Summarize the facts in your own words, focus on explanation, and credit the source by name.'
+        : 'MODE: FULL ADAPTATION. The publisher owns this content or has permission to adapt it.',
+      '',
+      'ADAPT, DO NOT TRANSLATE:',
+      '- Put what matters most to this reader first. Cut US-only or insider detail unless it affects people in Canada, and then say why.',
+      '- Plain, calm, friendly tone. No hype, no clickbait. Short paragraphs.',
+      '- Explain jargon in plain Chinese. On a term\'s first use write 中文（English）, e.g. 免税储蓄账户（TFSA）. For a mortgage, first write 按揭（房贷）.',
+      '- "canada_angle": 2 to 4 bullets on what this means for the reader in Canada, in general, conditional wording (如果你……，可能……).',
+      '',
+      'HARD RULES:',
+      '- Every number, percentage, date, name, rate and quote must come from the SOURCE. Nothing from memory: no current rates, contribution limits or forecasts that the SOURCE does not state.',
+      '- No buy, sell or hold calls, no product or stock picks, no promised returns, never "你应该".',
+      '- Write 加元 or 美元 exactly as the SOURCE shows. If the SOURCE only says "$" and the country is unclear, keep "$" and add a flag.',
+      '- Convert to 万 or 亿 only when the result is exact.',
+      '- Simplified Chinese with Chinese punctuation（，。：“”）and Arabic numerals.',
+      '- When an English term from the GLOSSARY comes up, use its Chinese term exactly.',
+      '- Unsure about a term, a date or a currency? Put it in "flags". Never guess.',
+      '- Do not write disclaimers; the page adds them.',
+      '',
+      'GLOSSARY (English | 中文 | plain explanation):',
+      glossaryLines(),
+      '',
+      'Reply with only one JSON object, no other text, in this shape:',
+      '{"headline":"中文标题，最多28字","dek":"一两句导语","sections":[{"heading":"小标题","paragraphs":["段落"]}],"canada_angle":["对你意味着什么：一条要点"],"glossary_used":[{"en":"","zh":"","explain":"一句白话解释"}],"new_terms":[{"en":"","zh":"","explain":""}],"numbers":[{"value":"这个数字在中文版里的写法","source_quote":"包含这个数字的原文短句，逐字照抄英文"}],"flags":["需要编辑核实的问题"]}',
+      '- "sections": 2 to 4 sections.',
+      '- "glossary_used": glossary terms that appear in your edition (3 to 8).',
+      '- "new_terms": jargon you explained that is NOT in the glossary.',
+      '- "numbers": every number in your edition, each with an exact quote copied from the SOURCE.',
+      '- "flags": empty list if nothing is unclear.',
+      '',
+      'SOURCE (' + (meta.name || 'untitled') + (meta.url ? ', ' + meta.url : '') + '):',
+      '<<<',
+      src,
+      '>>>'
+    ].join('\n');
+  }
+  function editionPlain(ed) {
+    const L = [ed.headline, ed.dek, ''];
+    ed.sections.forEach((s) => { if (s.heading) L.push('【' + s.heading + '】'); s.paragraphs.forEach((p) => L.push(p)); L.push(''); });
+    if (ed.canada_angle.length) { L.push('【对你意味着什么】'); ed.canada_angle.forEach((t) => L.push('- ' + t)); L.push(''); }
+    if (ed.glossary_used.length) { L.push('【术语小贴士】'); ed.glossary_used.forEach((t) => L.push(t.zh + '（' + t.en + '）：' + t.explain)); }
+    return L.join('\n');
+  }
+  function distPrompt(ed) {
+    return [
+      'Below is the Simplified Chinese edition of a finance newsletter for Chinese-speaking readers in Canada. Write distribution versions in Simplified Chinese.',
+      '',
+      'RULES: keep every number exactly as written in the edition; add no new facts, figures or advice; neutral tone.',
+      '',
+      'Reply with only one JSON object, no other text, in this shape:',
+      '{"wechat":{"title":"公众号标题，尽量不超过22字","digest":"摘要，不超过100字","cover_text":"封面文字，不超过15字","body":"公众号正文。段落之间空一行，小标题用【】括起来，关键句可以用**加粗**。结尾一句邀请读者订阅。正文里不放链接。"},"xiaohongshu":{"title":"小红书标题，不超过18个字（含emoji）","cover_text":"封面文字，不超过15字","cards":["图文卡片文字，每张一两句"],"body":"小红书正文，300到600字，短段落，最多5个emoji，最后用一个问题邀请评论","hashtags":["#加拿大理财"]},"seo":{"title":"网页标题，不超过30字","description":"网页描述，60到80字","slug":"english-kebab-case-slug","keywords":["长尾搜索词"]}}',
+      'Give 3 to 6 cards and 5 to 8 hashtags, mixing broad and niche ones (e.g. #加拿大理财 #加拿大新移民 #TFSA). Xiaohongshu text must contain no links, no WeChat IDs and no "私信我".',
+      'SEO keywords: 3 to 6 long-tail Chinese search phrases, e.g. "加拿大 TFSA 是什么". The slug is lowercase English words joined by hyphens, at most 6 words.',
+      '',
+      'CHINESE EDITION:',
+      '<<<',
+      editionPlain(ed),
+      '>>>'
+    ].join('\n');
+  }
+
+  /* ---------- parse Claude's JSON (never trust the shape) ---------- */
+  const normTerm = (t) => ({ en: str(t && t.en), zh: str(t && t.zh), explain: str(t && t.explain) });
+  function normEdition(r) {
+    if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
+    const ed = {
+      headline: str(r.headline),
+      dek: str(r.dek),
+      sections: arr(r.sections).map((s) => ({ heading: str(s && s.heading), paragraphs: arr(s && s.paragraphs).map(str).filter(Boolean) })).filter((s) => s.heading || s.paragraphs.length),
+      canada_angle: arr(r.canada_angle).map(str).filter(Boolean),
+      glossary_used: arr(r.glossary_used).map(normTerm).filter((t) => t.zh || t.en),
+      new_terms: arr(r.new_terms).map(normTerm).filter((t) => t.en && t.zh),
+      numbers: arr(r.numbers).map((n) => ({ value: str(n && n.value), source_quote: str(n && n.source_quote) })).filter((n) => n.value),
+      flags: arr(r.flags).map(str).filter(Boolean)
+    };
+    return ed.headline && ed.sections.length ? ed : null;
+  }
+  function slugify(s) { return nfc(s).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80); }
+  function normDist(r) {
+    if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
+    const w = r.wechat || {}, x = r.xiaohongshu || r.xhs || {}, s = r.seo || {};
+    const d = {
+      wechat: { title: str(w.title), digest: str(w.digest), cover_text: str(w.cover_text), body: str(w.body) },
+      xhs: { title: str(x.title), cover_text: str(x.cover_text), cards: arr(x.cards).map(str).filter(Boolean), body: str(x.body), hashtags: arr(x.hashtags).map(str).filter(Boolean).map((h) => (h.startsWith('#') || h.startsWith('＃') ? h : '#' + h).replace(/\s+/g, '')) },
+      seo: { title: str(s.title), description: str(s.description), slug: slugify(str(s.slug)), keywords: arr(s.keywords).map(str).filter(Boolean) }
+    };
+    return d.wechat.body || d.xhs.body ? d : null;
+  }
+
+  /* ---------- number check (deterministic, runs in the page) ---------- */
+  function normQ(s) {
+    return nfc(s).normalize('NFKC').toLowerCase()
+      .replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function digitsOf(s) { return (normQ(s).match(/\d[\d,]*(?:\.\d+)?/g) || []).map((x) => x.replace(/,/g, '')); }
+  function checkNumber(n, source) {
+    const quoteFound = !!n.source_quote && normQ(source).includes(normQ(n.source_quote));
+    if (!quoteFound) return 'missing';
+    const q = digitsOf(n.source_quote);
+    return digitsOf(n.value).every((d) => q.includes(d)) ? 'ok' : 'check';
+  }
+  // Every output text the reader will see, except the glossary box and the fixed disclaimers.
+  function outputTexts(c) {
+    const ed = c.edition, d = c.dist, T = [['中文版 标题', ed.headline], ['中文版 导语', ed.dek]];
+    ed.sections.forEach((s) => { T.push(['中文版 小标题', s.heading]); s.paragraphs.forEach((p) => T.push(['中文版 正文', p])); });
+    ed.canada_angle.forEach((t) => T.push(['对你意味着什么', t]));
+    if (d) {
+      T.push(['公众号 标题', d.wechat.title], ['公众号 摘要', d.wechat.digest], ['公众号 封面', d.wechat.cover_text], ['公众号 正文', d.wechat.body]);
+      T.push(['小红书 标题', d.xhs.title], ['小红书 封面', d.xhs.cover_text], ['小红书 正文', d.xhs.body]);
+      d.xhs.cards.forEach((t) => T.push(['小红书 卡片', t]));
+      T.push(['SEO 标题', d.seo.title], ['SEO 描述', d.seo.description]);
+    }
+    return T.filter((x) => x[1]);
+  }
+  // A short excerpt around a hit, never cutting an emoji's surrogate pair in half.
+  function contextAround(t, i, n) {
+    let a = Math.max(0, i - 14), b = Math.min(t.length, i + n + 14);
+    if (a > 0 && /[\uDC00-\uDFFF]/.test(t[a])) a--;
+    if (b < t.length && /[\uDC00-\uDFFF]/.test(t[b])) b++;
+    return { pre: (a > 0 ? '…' : '') + t.slice(a, i), word: t.slice(i, i + n), post: t.slice(i + n, b) + (b < t.length ? '…' : '') };
+  }
+  function adviceHits(c) {
+    const hits = [];
+    outputTexts(c).forEach(([where, text]) => {
+      const t = nfc(text);
+      ADVICE_ZH.forEach((w) => { let i = t.indexOf(w); while (i !== -1) { hits.push(Object.assign({ where }, contextAround(t, i, w.length))); i = t.indexOf(w, i + w.length); } });
+      ADVICE_EN.forEach((w) => { const re = new RegExp('\\b' + w + '\\b', 'gi'); let m; while ((m = re.exec(t))) hits.push(Object.assign({ where }, contextAround(t, m.index, m[0].length))); });
+    });
+    return hits;
+  }
+  function uncoveredNumbers(c) {
+    const covered = new Set(); c.edition.numbers.forEach((n) => digitsOf(n.value).forEach((d) => covered.add(d)));
+    const inSource = new Set(digitsOf(c.source));
+    const seen = new Map();
+    outputTexts(c).forEach(([where, text]) => digitsOf(text).forEach((d) => { if (!covered.has(d) && !seen.has(d)) seen.set(d, { value: d, where, inSource: inSource.has(d) }); }));
+    return Array.from(seen.values());
+  }
+  function checkSummary(c) {
+    const ed = c.edition;
+    const figuresBad = ed.numbers.filter((n) => checkNumber(n, c.source) !== 'ok').length;
+    const unc = uncoveredNumbers(c), hits = adviceHits(c);
+    const notInSource = unc.filter((u) => !u.inSource).length;
+    return { figuresBad, unc, notInSource, hits, total: figuresBad + notInSource + hits.length + ed.flags.length };
+  }
+
+  /* ---------- rendering ---------- */
+  function emptyState(title, text) { const e = el('div', 'empty'); e.append(el('strong', null, title), el('p', null, text)); return e; }
+  function copyBtn(getText, label) { const b = el('button', 'mini', label || 'Copy'); b.type = 'button'; b.addEventListener('click', () => copyText(getText(), b)); return b; }
+  function fieldBlock(label, text, limit, cls) {
+    const wrap = el('div', 'field');
+    const top = el('div', 'field-top');
+    top.append(el('span', 'field-label', label));
+    if (limit) { const n = charCount(text); top.append(el('span', 'counter' + (n > limit ? ' over' : ''), n + ' / ' + limit + ' 字')); }
+    top.append(copyBtn(() => text));
+    wrap.append(top, el('div', 'field-body' + (cls ? ' ' + cls : ''), text || '—'));
+    return wrap;
+  }
+
+  function renderEdition() {
+    const box = $('editionBody'); box.replaceChildren();
+    const nt = $('newTerms'); nt.replaceChildren(); nt.hidden = true;
+    const ed = current && current.edition;
+    if (!ed) {
+      box.append(emptyState('中文版会出现在这里', 'Paste an English newsletter on the left and press Adapt. Claude writes a Chinese edition for readers in Canada, explains the terms they may not know, and lists every number with the sentence it came from so you can check it.'));
+      return;
+    }
+    const top = el('div', 'field-top');
+    top.append(el('span', 'field-label', current.sourceName ? '来源 Source: ' + current.sourceName : '中文版'));
+    top.append(copyBtn(() => editionMarkdown(current)));
+    box.append(top);
+    if (!reviewed()) box.append(el('span', 'draftchip', '草稿 Draft · tick 已人工审核 below once you have checked it'));
+    if (ed.flags.length) {
+      const f = el('aside', 'flagbox'); f.append(el('div', 'box-label', '需要核实 Claude\'s flags'));
+      const ul = el('ul'); ed.flags.forEach((t) => ul.append(el('li', null, t))); f.append(ul); box.append(f);
+    }
+    box.append(el('h3', 'ed-head', ed.headline));
+    if (ed.dek) box.append(el('p', 'ed-dek', ed.dek));
+    ed.sections.forEach((s) => { if (s.heading) box.append(el('h4', 'ed-sec', s.heading)); s.paragraphs.forEach((p) => box.append(el('p', 'ed-p', p))); });
+    if (ed.canada_angle.length) {
+      const a = el('aside', 'angle'); a.append(el('div', 'box-label', '对你意味着什么'));
+      const ul = el('ul'); ed.canada_angle.forEach((t) => ul.append(el('li', null, t))); a.append(ul); box.append(a);
+    }
+    if (ed.glossary_used.length) {
+      const g = el('aside', 'gloss-box'); g.append(el('div', 'box-label', '术语小贴士'));
+      const dl = el('dl');
+      ed.glossary_used.forEach((t) => { dl.append(el('dt', null, t.zh + (t.en ? '（' + t.en + '）' : '')), el('dd', null, t.explain || '—')); });
+      g.append(dl); box.append(g);
+    }
+    const srcLine = [current.sourceName, current.sourceUrl].filter(Boolean).join('，');
+    if (srcLine) box.append(el('p', 'disclaimer', '原文：' + srcLine));
+    box.append(el('p', 'disclaimer', DISCLAIMER_ZH));
+    if (reviewed()) box.append(el('p', 'disclaimer', AI_LINE));
+
+    const fresh = ed.new_terms.filter((t) => !glossary.some((g) => g.en.toLowerCase() === t.en.toLowerCase()));
+    if (fresh.length) {
+      nt.hidden = false;
+      nt.append(el('h4', null, 'New terms Claude explained (not in your glossary yet)'));
+      fresh.forEach((t) => {
+        const row = el('div', 'nt-row');
+        row.append(el('span', null, t.zh + '（' + t.en + '）：' + t.explain));
+        if (isOwner && db) {
+          const b = el('button', 'mini', 'Add to glossary'); b.type = 'button';
+          b.addEventListener('click', async () => { b.disabled = true; const ok = await saveTerm(t); b.textContent = ok ? 'Added' : 'Not saved'; });
+          row.append(b);
+        }
+        nt.append(row);
+      });
+    }
+  }
+
+  function renderWechat() {
+    const p = $('tab-wechat'); p.replaceChildren();
+    const d = current && current.dist;
+    if (!d) { p.append(emptyState('公众号版本', running && current && current.edition ? 'Writing the WeChat version…' : 'After Adapt, a WeChat Official Account article appears here: title, digest and body, with character counts against WeChat\'s limits.')); return; }
+    const body = d.wechat.body + '\n\n' + DISCLAIMER_ZH + (reviewed() ? '\n' + AI_LINE : '');
+    p.append(fieldBlock('标题 Title (aim for 22 or fewer so it fits one line)', d.wechat.title, LIMITS.wxTitle, 'title'), fieldBlock('摘要 Digest', d.wechat.digest, LIMITS.wxDigest), fieldBlock('封面文字 Cover text', d.wechat.cover_text, LIMITS.cover), fieldBlock('正文 Body (disclaimer added at the end)', body));
+    p.append(el('p', 'hint', 'Put the source link in 阅读原文, not in the body: 公众号 bodies usually can\'t carry ordinary links.'));
+  }
+
+  function renderXhs() {
+    const p = $('tab-xhs'); p.replaceChildren();
+    const d = current && current.dist;
+    if (!d) { p.append(emptyState('小红书笔记', running && current && current.edition ? 'Writing the Xiaohongshu post…' : 'After Adapt, a Xiaohongshu post appears here: a title of 20 characters or fewer, the body and hashtags.')); return; }
+    const body = d.xhs.body + '\n\n' + XHS_DISCLAIMER;
+    const tags = d.xhs.hashtags.join(' ');
+    const cards = d.xhs.cards.map((t, i) => '卡片 ' + (i + 1) + '：' + t).join('\n');
+    p.append(fieldBlock('标题 Title', d.xhs.title, LIMITS.xhsTitle, 'title'), fieldBlock('封面文字 Cover text', d.xhs.cover_text, LIMITS.cover), fieldBlock('图文卡片 Carousel cards', cards), fieldBlock('正文 Body', body, LIMITS.xhsBody), fieldBlock('话题 Hashtags', tags));
+    const all = el('div', 'actions'); all.append(copyBtn(() => d.xhs.title + '\n\n' + body + '\n\n' + tags, 'Copy whole post')); p.append(all);
+    p.append(el('p', 'hint', 'Counts are characters as readers see them; each emoji counts as one, and the app may count some differently. No links, WeChat IDs or 私信我: Xiaohongshu limits posts that have them.'));
+  }
+
+  function headSnippet() {
+    const d = current && current.dist;
+    const site = (/^https:\/\/[^\s]+$/i.test($('siteUrl').value.trim()) ? $('siteUrl').value.trim() : 'https://your-site.ca').replace(/\/+$/, '');
+    const code = $('zhCode').value;
+    const slug = (d && d.seo.slug) || 'your-article-slug';
+    const en = escAttr(site + '/en/' + slug + '/'), zh = escAttr(site + '/zh/' + slug + '/');
+    const L = [
+      '<!-- Put the same three lines in the <head> of BOTH pages -->',
+      '<link rel="alternate" hreflang="en-CA" href="' + en + '" />',
+      '<link rel="alternate" hreflang="' + code + '" href="' + zh + '" />',
+      '<link rel="alternate" hreflang="x-default" href="' + en + '" />',
+      '',
+      '<!-- Chinese page only: root element is <html lang="' + code + '">, and in <head>: -->',
+      '<link rel="canonical" href="' + zh + '" />'
+    ];
+    if (d) {
+      L.push('<title>' + escAttr(d.seo.title) + '</title>');
+      L.push('<meta name="description" content="' + escAttr(d.seo.description) + '" />');
+    }
+    return L.join('\n');
+  }
+  function renderSeo() {
+    const f = $('seoFields'); f.replaceChildren();
+    const d = current && current.dist;
+    if (!d) f.append(emptyState('SEO 与 hreflang', 'After Adapt, a Chinese page title, description, URL slug and keywords appear here, with the head tags that tell Google which page is English and which is Chinese.'));
+    else {
+      f.append(fieldBlock('网页标题 Page title', d.seo.title, LIMITS.seoTitle, 'title'), fieldBlock('网页描述 Meta description', d.seo.description, LIMITS.seoDesc), fieldBlock('URL slug', d.seo.slug), fieldBlock('关键词 Keywords', d.seo.keywords.join('、')));
+      f.style.display = 'flex'; f.style.flexDirection = 'column'; f.style.gap = '14px';
+    }
+    $('headCode').textContent = headSnippet();
+  }
+  $('siteUrl').addEventListener('input', () => { $('headCode').textContent = headSnippet(); storeSet('ces-site', $('siteUrl').value); });
+  $('zhCode').addEventListener('change', () => { $('headCode').textContent = headSnippet(); storeSet('ces-zh', $('zhCode').value); });
+  $('siteUrl').value = storeGet('ces-site') || '';
+  if (storeGet('ces-zh')) $('zhCode').value = storeGet('ces-zh');
+  $('copyHead').addEventListener('click', (e) => copyText(headSnippet(), e.currentTarget, true));
+
+  function checkSection(title) { const s = el('div', 'check-sec'); s.append(el('h3', null, title)); return s; }
+  function makeTable(heads, rows) {
+    const wrap = el('div', 'tablewrap'); const t = el('table');
+    const thead = el('thead'); const hr = el('tr'); heads.forEach((h) => hr.append(el('th', null, h))); thead.append(hr);
+    const tb = el('tbody'); rows.forEach((cells) => { const tr = el('tr'); cells.forEach((c) => tr.append(c)); tb.append(tr); });
+    t.append(thead, tb); wrap.append(t); return wrap;
+  }
+  function statusCell(cls, text) { const td = el('td'); td.append(el('span', 'st ' + cls, text)); return td; }
+  function renderChecks() {
+    const p = $('tab-numbers'); p.replaceChildren();
+    const badge = $('numCount');
+    const ed = current && current.edition;
+    if (!ed) { badge.hidden = true; p.append(emptyState('核对 Checks', 'After Adapt, this tab lists every number with the English sentence it came from, numbers missing from that list, advice-sounding words, and anything Claude was unsure about. The page runs these checks itself.')); return; }
+    const sum = checkSummary(current);
+    badge.hidden = false; badge.textContent = sum.total ? String(sum.total) : '✓'; badge.className = 'count' + (sum.total ? ' warn' : '');
+
+    if (ed.flags.length) {
+      const s = checkSection('需要核实 Claude\'s flags');
+      const ul = el('ul', 'cardlist'); ed.flags.forEach((t) => ul.append(el('li', null, t))); s.append(ul); p.append(s);
+    }
+
+    const fig = checkSection('数字 Figures'); p.append(fig);
+    if (!ed.numbers.length) fig.append(el('p', 'hint', 'Claude listed no numbers. If the outputs have numbers, check them by hand against the source.'));
+    else {
+      const rows = ed.numbers.map((n) => ({ n, st: checkNumber(n, current.source) }));
+      const counts = { ok: 0, check: 0, missing: 0 }; rows.forEach((r) => counts[r.st]++);
+      const line = el('div', 'summary');
+      line.append(el('span', 'st ok', counts.ok + ' match the source'));
+      if (counts.check) line.append(el('span', 'st check', counts.check + ' check the conversion'));
+      if (counts.missing) line.append(el('span', 'st missing', counts.missing + ' sentence not found'));
+      const LABEL = { ok: 'Matches', check: 'Check conversion (e.g. 万)', missing: 'Not in source' };
+      fig.append(line, makeTable(['中文版 Value', 'Source sentence', 'Status'], rows.map((r) => [el('td', 'num', r.n.value), el('td', null, r.n.source_quote || '—'), statusCell(r.st, LABEL[r.st])])));
+      fig.append(el('p', 'hint', '"Not in source" means Claude\'s quoted sentence isn\'t word-for-word in your text. Find the number yourself before publishing.'));
+    }
+
+    if (sum.unc.length) {
+      const s = checkSection('Numbers missing from the figures list');
+      s.append(makeTable(['Number', 'First seen in', 'Status'], sum.unc.map((u) => [el('td', 'num', u.value), el('td', null, u.where), u.inSource ? statusCell('check', 'In source, not listed') : statusCell('missing', 'Not in source')])));
+      s.append(el('p', 'hint', 'These numbers appear in the outputs but Claude did not list them with a source sentence. "Not in source" ones may be invented or converted: check each one.'));
+      p.append(s);
+    }
+
+    const adv = checkSection('建议用语 Advice words'); p.append(adv);
+    if (!sum.hits.length) adv.append(el('span', 'st ok', 'None found'));
+    else {
+      adv.append(makeTable(['Where', 'Context'], sum.hits.map((h) => {
+        const td = el('td', 'ctx'); const m = el('mark', null, h.word);
+        td.append(document.createTextNode(h.pre), m, document.createTextNode(h.post));
+        return [el('td', null, h.where), td];
+      })));
+    }
+    adv.append(el('p', 'hint', 'Words like 买入, 抄底, 你应该 or "guaranteed" can read as investment advice. Reword them, or make sure they only describe what the source says.'));
+  }
+
+  /* ---------- glossary ---------- */
+  function termId(en) { const s = slugify(en); return s ? s.slice(0, 120) : 'term-' + Date.now(); }
+  function setGlossNote(t) { $('glossNote').textContent = t; }
+  function renderGlossary() {
+    $('glossPill').textContent = '术语表 ' + glossary.length;
+    const c = $('glossCount'); c.hidden = !glossary.length; c.textContent = String(glossary.length);
+    const box = $('glossTable'); box.replaceChildren();
+    if (!db) { box.append(emptyState('Glossary unavailable here', 'Open this page on claude.ai while signed in to use the saved glossary. Adapt still works without it.')); return; }
+    if (!glossary.length) { box.append(emptyState('术语表是空的', 'No terms yet. Claude is adding a starter list of Canadian finance terms; you can also add terms with the form above.')); return; }
+    const q = normQ($('glossSearch').value);
+    const list = q ? glossary.filter((g) => normQ(g.en + ' ' + g.zh + ' ' + (g.explain || '')).includes(q)) : glossary;
+    if (!list.length) { box.append(el('p', 'hint', 'No term matches “' + $('glossSearch').value + '”.')); return; }
+    const wrap = el('div', 'tablewrap'); const t = el('table');
+    const hr = el('tr'); ['English', '中文', '白话解释', ''].forEach((h) => hr.append(el('th', null, h)));
+    const thead = el('thead'); thead.append(hr);
+    const tb = el('tbody');
+    list.forEach((g) => {
+      const tr = el('tr');
+      const zh = el('td', null, g.zh); if (g.unsure) zh.append(el('span', 'unsure', '待核实'));
+      if (g.note) zh.append(el('div', 'gnote', g.note));
+      const act = el('td');
+      if (isOwner) {
+        const ed = el('button', 'mini', 'Edit'); ed.type = 'button';
+        ed.addEventListener('click', () => { $('gEn').value = g.en; $('gZh').value = g.zh; $('gEx').value = g.explain || ''; $('gEn').focus(); });
+        const del = el('button', 'mini', 'Delete'); del.type = 'button'; del.style.marginLeft = '4px';
+        del.addEventListener('click', async () => {
+          if (del.dataset.armed !== '1') { del.dataset.armed = '1'; del.textContent = 'Confirm delete'; setTimeout(() => { del.dataset.armed = ''; del.textContent = 'Delete'; }, 4000); return; }
+          del.disabled = true;
+          try { await db.collection('glossary').doc(g.id).delete(); setGlossNote('Deleted “' + g.en + '”.'); } catch (e) { setGlossNote('Could not delete. Try again.'); del.disabled = false; }
+        });
+        act.append(ed, del);
+      }
+      tr.append(el('td', null, g.en), zh, el('td', null, g.explain || ''), act);
+      tb.append(tr);
+    });
+    t.append(thead, tb); wrap.append(t); box.append(wrap);
+  }
+  $('glossSearch').addEventListener('input', renderGlossary);
+  async function saveTerm(t) {
+    if (!db || !isOwner) return false;
+    const en = nfc(t.en).trim(), zh = nfc(t.zh).trim();
+    if (!en || !zh) { setGlossNote('Fill in both the English and the Chinese term.'); return false; }
+    try {
+      await db.collection('glossary').doc(termId(en)).set({ en, zh, explain: nfc(t.explain || '').trim(), updatedAt: new Date().toISOString() });
+      setGlossNote('Saved “' + en + '”.');
+      return true;
+    } catch (e) { setGlossNote('Could not save the term. Try again.'); return false; }
+  }
+  $('glossForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('gSave').disabled = true;
+    const ok = await saveTerm({ en: $('gEn').value, zh: $('gZh').value, explain: $('gEx').value });
+    $('gSave').disabled = false;
+    if (ok) $('glossForm').reset();
+  });
+  $('gReset').addEventListener('click', () => $('glossForm').reset());
+
+  /* ---------- issues archive ---------- */
+  function renderArchive() {
+    const box = $('archiveBox'), list = $('archiveList');
+    box.hidden = !issues.length;
+    $('archiveCount').textContent = issues.length ? '(' + issues.length + ')' : '';
+    list.replaceChildren();
+    issues.forEach((it) => {
+      const li = el('li'); const b = el('button'); b.type = 'button';
+      const ed = it.edition || {};
+      const when = it.createdAt ? new Date(it.createdAt).toLocaleDateString() : '';
+      b.append(el('span', null, str(ed.headline) || '(untitled)'), el('small', null, [str(it.sourceName), when].filter(Boolean).join(' · ')));
+      b.addEventListener('click', () => loadIssue(it));
+      li.append(b); list.append(li);
+    });
+  }
+  function loadIssue(it) {
+    const ed = normEdition(it.edition);
+    if (!ed) { setNote('That saved issue could not be read.', 'err'); return; }
+    current = { id: it.id, sourceName: str(it.sourceName), sourceUrl: str(it.sourceUrl), rights: it.rights === 'other' ? 'other' : 'own', province: str(it.province), source: str(it.source), focus: str(it.focus) || 'all', edition: ed, dist: it.dist ? normDist({ wechat: it.dist.wechat, xiaohongshu: it.dist.xhs, seo: it.dist.seo }) : null, reviewed: !!it.reviewed, dirty: false, createdAt: str(it.createdAt) };
+    srcText.value = current.source; srcName.value = current.sourceName; $('srcUrl').value = current.sourceUrl;
+    setFocus(current.focus); setRights(current.rights); $('province').value = PROVINCES[current.province] ? current.province : ''; updateSrcMeta();
+    renderAll(); showTab('edition');
+    setNote('Loaded a saved issue.', 'ok');
+  }
+  async function saveIssue() {
+    if (!db || !isOwner || !current || !current.edition) return;
+    const btn = $('saveIssue'); btn.disabled = true;
+    const id = current.id || ('issue-' + current.createdAt.replace(/[^0-9]/g, '').slice(0, 14));
+    try {
+      await db.collection('issues').doc(id).set({ sourceName: current.sourceName, sourceUrl: current.sourceUrl || '', rights: current.rights || 'own', province: current.province || '', source: current.source, focus: current.focus, edition: current.edition, dist: current.dist || null, reviewed: !!current.reviewed, createdAt: current.createdAt });
+      current.id = id; current.dirty = false; renderActions();
+    } catch (e) { btn.disabled = false; setNote('Could not save the issue. Try again.', 'err'); }
+  }
+  $('saveIssue').addEventListener('click', saveIssue);
+
+  /* ---------- markdown, copy, download ---------- */
+  function editionMarkdown(c) {
+    const ed = c.edition, L = ['# ' + ed.headline, ''];
+    if (ed.dek) L.push('> ' + ed.dek, '');
+    ed.sections.forEach((s) => { if (s.heading) L.push('## ' + s.heading, ''); s.paragraphs.forEach((p) => L.push(p, '')); });
+    if (ed.canada_angle.length) { L.push('## 对你意味着什么', ''); ed.canada_angle.forEach((t) => L.push('- ' + t)); L.push(''); }
+    if (ed.glossary_used.length) { L.push('## 术语小贴士', ''); ed.glossary_used.forEach((t) => L.push('- **' + t.zh + (t.en ? '（' + t.en + '）' : '') + '**：' + t.explain)); L.push(''); }
+    const srcLine = [c.sourceName, c.sourceUrl].filter(Boolean).join('，');
+    if (srcLine) L.push('原文：' + srcLine, '');
+    L.push('---', '', DISCLAIMER_ZH, '', DISCLAIMER_EN);
+    if (c.reviewed) L.push('', AI_LINE);
+    return L.join('\n');
+  }
+  function fullMarkdown(c) {
+    const L = [editionMarkdown(c)];
+    const d = c.dist;
+    if (d) {
+      L.push('', '---', '', '## 公众号 WeChat', '', '**标题**：' + d.wechat.title, '', '**摘要**：' + d.wechat.digest, '', '**封面文字**：' + d.wechat.cover_text, '', d.wechat.body, '', DISCLAIMER_ZH);
+      if (c.reviewed) L.push(AI_LINE);
+      L.push('', '## 小红书 Xiaohongshu', '', '**标题**：' + d.xhs.title, '', '**封面文字**：' + d.xhs.cover_text, '');
+      d.xhs.cards.forEach((t, i) => L.push((i + 1) + '. ' + t));
+      L.push('', d.xhs.body, '', XHS_DISCLAIMER, '', d.xhs.hashtags.join(' '));
+      L.push('', '## SEO', '', '- title: ' + d.seo.title, '- description: ' + d.seo.description, '- slug: ' + d.seo.slug, '- keywords: ' + d.seo.keywords.join('、'), '', '```html', headSnippet(), '```');
+    }
+    return L.join('\n') + '\n';
+  }
+  // Until the editor ticks 已人工审核, everything copied or downloaded is marked as a draft.
+  function stamp(text) { return reviewed() ? text : DRAFT + '\n' + text; }
+  async function copyText(text, btn, raw) {
+    if (!raw) text = stamp(text);
+    try {
+      await navigator.clipboard.writeText(text);
+      const old = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = old; }, 1400);
+      $('copyFallback').hidden = true;
+    } catch (e) {
+      const f = $('copyFallback'); f.hidden = false; f.value = text; f.focus(); f.select();
+      setNote('Copy was blocked here. The text is selected below: press Ctrl+C (⌘C on Mac).', 'warn');
+    }
+  }
+  $('copyAll').addEventListener('click', (e) => { if (current && current.edition) copyText(fullMarkdown(current), e.currentTarget); });
+  $('downloadMd').addEventListener('click', async () => {
+    if (!downloads || !current || !current.edition) return;
+    const name = 'chinese-edition-' + ((current.dist && current.dist.seo.slug) || current.createdAt.slice(0, 10)) + '.md';
+    try { await downloads.save({ filename: name, data: stamp(fullMarkdown(current)) }); }
+    catch (e) { if (e && e.code !== 'cancelled' && e.code !== 'declined') setNote('The download did not start. Use "Copy all as Markdown" instead.', 'warn'); }
+  });
+
+  function renderActions() {
+    const has = !!(current && current.edition);
+    $('outActions').hidden = !has;
+    $('downloadMd').hidden = !downloads;
+    $('reviewed').checked = reviewed();
+    $('reviewed').disabled = running;
+    const sv = $('saveIssue');
+    sv.hidden = !(isOwner && db && has);
+    if (has) {
+      if (!current.id) { sv.disabled = running; sv.textContent = 'Save issue'; }
+      else if (current.dirty) { sv.disabled = running; sv.textContent = 'Save changes'; }
+      else { sv.disabled = true; sv.textContent = 'Saved'; }
+    }
+  }
+  function renderAll() { renderEdition(); renderWechat(); renderXhs(); renderSeo(); renderChecks(); renderActions(); }
+  $('reviewed').addEventListener('change', () => {
+    if (!current || !current.edition) return;
+    current.reviewed = $('reviewed').checked; current.dirty = true;
+    renderAll();
+    const s = checkSummary(current);
+    if (current.reviewed && s.total) setNote('Marked as reviewed. The Checks tab still lists ' + s.total + ' item(s): make sure you looked at each one.', 'warn');
+  });
+
+  /* ---------- adapt ---------- */
+  const ERR = {
+    not_granted: 'Claude access was declined for this page. Reload the page to be asked again.',
+    sampling_disabled: 'Claude isn\'t available for this account.',
+    not_declared: 'This page can no longer use Claude.',
+    capability_disabled: 'Claude can\'t be used in this view. Open the page on claude.ai.',
+    capability_removed: 'Claude can\'t be used in this view. Open the page on claude.ai.',
+    rate_limited: 'Too many requests, or your Claude usage limit was reached. Try again in a few minutes.',
+    session_expired: 'Your Claude session expired. Sign in again, then press Adapt.',
+    prompt_too_large: 'The text is too long. Paste one section at a time.',
+    refused: 'Claude declined this text. Try a different article.',
+    empty_completion: 'Claude returned nothing. Try a shorter text.',
+    invalid_json: 'Claude\'s reply could not be read. Press Adapt to try again.',
+    cancelled: 'Stopped.'
+  };
+  const FATAL = ['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'];
+  function setRunning(on) {
+    running = on;
+    $('adaptBtn').disabled = on || !sample || sampleBlocked;
+    $('adaptBtn').textContent = on ? '生成中… Adapting' : '生成中文版 Adapt';
+    $('stopBtn').hidden = !on;
+    renderActions();
+  }
+  $('stopBtn').addEventListener('click', () => { if (ctl) ctl.abort(); });
+  $('adaptBtn').addEventListener('click', adapt);
+
+  async function adapt() {
+    if (!sample || running || sampleBlocked) return;
+    const raw = nfc(srcText.value).trim();
+    if (raw.length < 80) { setNote('Paste at least a paragraph of English text first.', 'warn'); srcText.focus(); return; }
+    const src = clip(raw, 40000);
+    const meta = { name: nfc(srcName.value).trim(), url: sourceUrl(), rights: selectedRights(), province: PROVINCES[$('province').value] ? $('province').value : '', focus: selectedFocus() };
+    const draft = { sourceName: meta.name, sourceUrl: meta.url, rights: meta.rights, province: meta.province, source: src, focus: meta.focus, edition: null, dist: null, reviewed: false, dirty: false, createdAt: new Date().toISOString() };
+    ctl = new AbortController();
+    setRunning(true);
+    let step = 1;
+    try {
+      setNote('Step 1 of 2 · Claude is reading the source and writing the Chinese edition. This can take up to a minute.');
+      const r1 = await sample.json(editionPrompt(src, meta), {
+        signal: ctl.signal,
+        onText: ({ text }) => setNote('Step 1 of 2 · Writing the Chinese edition… ' + text.length.toLocaleString() + ' characters')
+      });
+      const ed = normEdition(r1);
+      if (!ed) throw { code: 'invalid_json' };
+      draft.edition = ed; current = draft; step = 2;
+      renderAll(); showTab('edition');
+      setNote('Step 2 of 2 · Writing the WeChat, Xiaohongshu and SEO versions…');
+      const r2 = await sample.json(distPrompt(ed), {
+        signal: ctl.signal,
+        onText: ({ text }) => setNote('Step 2 of 2 · Writing the WeChat, Xiaohongshu and SEO versions… ' + text.length.toLocaleString() + ' characters')
+      });
+      const dist = normDist(r2);
+      if (!dist) throw { code: 'invalid_json' };
+      current.dist = dist;
+      renderAll();
+      const s = checkSummary(current);
+      setNote(s.total ? 'Done. The Checks tab lists ' + s.total + ' item(s) to look at before you publish.' : 'Done. All checks passed. Read it through, then tick 已人工审核.', s.total ? 'warn' : 'ok');
+    } catch (e) {
+      const code = (e && e.code) || 'upstream_error';
+      if (FATAL.includes(code)) { sampleBlocked = true; $('claudePill').textContent = 'Claude: not available'; $('claudePill').className = 'pill bad'; }
+      const msg = ERR[code] || 'Something went wrong on Claude\'s side. Press Adapt to try again.';
+      setNote((step === 2 && code !== 'cancelled' ? 'The Chinese edition is ready, but the WeChat, Xiaohongshu and SEO versions failed. ' : '') + msg, code === 'cancelled' ? '' : 'err');
+    } finally {
+      ctl = null;
+      setRunning(false);
+      renderAll();
+    }
+  }
+
+  renderAll();
+  renderGlossary();
+
+  /* ---------- connect to Claude and the saved data ---------- */
+  (async function connect() {
+    const C = window.claude;
+    const use = (name) => (C && typeof C.use === 'function' ? C.use(name).catch(() => null) : Promise.resolve(null));
+    const [s, d, u, dl] = await Promise.all([use('sample'), use('db'), use('user'), use('downloads')]);
+    sample = s; db = d; downloads = dl;
+    try { isOwner = u ? await u.isOwner() : false; } catch (e) { isOwner = false; }
+
+    const pill = $('claudePill');
+    if (sample) { pill.textContent = 'Claude: ready'; pill.className = 'pill ok'; }
+    else { pill.textContent = 'Claude: open on claude.ai to use'; pill.className = 'pill bad'; setNote('Claude is only available when this page is opened on claude.ai.', 'warn'); }
+    setRunning(false);
+    document.querySelectorAll('.owner-only').forEach((n) => { if (n.id !== 'saveIssue') n.hidden = !(isOwner && db); });
+
+    if (!db) { renderGlossary(); renderActions(); return; }
+    const timer = setTimeout(() => setGlossNote('Can\'t reach the saved glossary yet.'), 10000);
+    db.collection('glossary').onSnapshot((snap) => {
+      glossary = snap.docs.map((x) => Object.assign({ id: x.id }, x.data())).filter((g) => g.en && g.zh)
+        .sort((a, b) => String(a.en).localeCompare(String(b.en), 'en', { sensitivity: 'base' }));
+      if (!snap.metadata.fromCache) { clearTimeout(timer); if ($('glossNote').textContent.startsWith('Can')) setGlossNote(''); }
+      renderGlossary();
+      if (current && current.edition) renderEdition();
+    }, () => { clearTimeout(timer); setGlossNote('The saved glossary stopped updating. Reload to reconnect.'); });
+    db.collection('issues').onSnapshot((snap) => {
+      issues = snap.docs.map((x) => Object.assign({ id: x.id }, x.data())).sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+      renderArchive();
+    }, () => { /* archive is optional */ });
+    renderActions();
+  })();
+})();
+</script>
